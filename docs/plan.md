@@ -1,6 +1,6 @@
 # Fitocromo — plan
 
-Status: planned 2026-12-21; phases 0–2 built the same day. Pace: after Genoma's P3 Video
+Status: planned 2026-12-21; phases 0–3 built the same day. Pace: after Genoma's P3 Video
 (`Genoma/docs/p3-video-plan.md`, phases 1 to 4 done the same day).
 
 ## 1. What it is
@@ -198,6 +198,23 @@ controls, double tap fit/1:1.
    glass left its frost behind).
 3. **Video**: the player in the window, foot cell, scrub, tracks cell,
    subtitles, frame steps, resume, idle inhibit, MPRIS.
+   *Built 2026-12-21* (ui/play.luau, core/resume.luau, core/mpris.luau; Genoma ed83f6b
+   for the hidden pointer): one player for the window, opened when a video is shown and
+   closed when it is left. The foot: play/pause, the time, the line (press or drag seeks
+   exactly; the frame at the pointer above it, from a second muted player whose seeks are
+   spaced 80 ms), the length, the sound (wheel over it for the volume) and its slider, the
+   tracks button; its cell: sound tracks, subtitles (off or one), speed. Subtitles low in
+   the expressive voice on the background at 0.6, as wide as their longest line, lifted
+   while the foot is out. Where each video was left is kept in
+   $XDG_STATE_HOME/fitocromo/places.json (left after 10 s and before the last 15 s, the
+   last 300) and taken up again, "From 0:03" with a way back to the start. Idle inhibited
+   while it plays; the pointer hidden over it with the controls. MPRIS
+   (org.mpris.MediaPlayer2.fitocromo) only while a video is shown. Keys on a video: Space/K,
+   ←/→ ±5 s, Ctrl+←/→ the next file, ↑/↓ volume, M, [ ], , . (frames), Home; a click
+   plays/pauses, two the whole screen; the wheel seeks ±5 s.
+   Tested in snapshots on a private bus, muted: playing, subtitles, tracks named, speed,
+   the frame at the pointer, resume, image ↔ video, MPRIS GetAll/PlayPause/SetPosition.
+   The hidden pointer and the sound are for his try.
 4. **Comfort**: filmstrip, info cell, slideshow, actions (open with, show in
    folder, copy, send nearby, wallpaper, trash).
 5. **Desktop**: launcher script, desktop file (MimeType image/* and video/*,

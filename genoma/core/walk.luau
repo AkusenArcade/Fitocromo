@@ -4,11 +4,15 @@
 -- asked for), in the order names sort as people do, followed as the folder
 -- changes.
 local g = require("@genoma")
+local mime = require("@genoma/mime")
 
 local M = {}
 
--- What is walked through: pictures (videos come with the player).
-M.KINDS = { "image/*" }
+-- What is walked through: pictures and videos.
+M.KINDS = { "image/*", "video/*" }
+
+-- What each file of the folder is, as the folder says.
+local kinds: { [string]: string } = {}
 
 local function parent(path: string): string
     local up = string.match(path, "^(.*)/[^/]*$")
@@ -45,9 +49,32 @@ M.list = g.computed(function(): { string }
     if d.path ~= folder.value then return {} end
     local out: { string } = {}
     for _, e in d:slice(1, d.count) do
-        if not e.dir and not e.broken then table.insert(out, e.path) end
+        if not e.dir and not e.broken then
+            table.insert(out, e.path)
+            kinds[e.path] = e.mime
+        end
     end
     return out
+end)
+
+-- Whether a file is a video: as its folder says, or as its name and its
+-- beginning do.
+function M.is_video(path: string): boolean
+    if path == "" then return false end
+    local kind = kinds[path]
+    if kind == nil then
+        local ok, found = pcall(function() return mime:of(path) end)
+        kind = if ok then found else ""
+        kinds[path] = kind
+    end
+    return string.sub(kind :: string, 1, 6) == "video/"
+end
+
+-- Whether the one shown is a video.
+M.video = g.computed(function(): boolean
+    local c = M.current.value
+    local _ = M.list.value
+    return M.is_video(c)
 end)
 
 -- Where the one shown is in the list (1-based), or nil.

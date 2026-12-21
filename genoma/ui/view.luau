@@ -9,6 +9,7 @@ local g = require("@genoma")
 local thumbnails = require("@genoma/thumbnails")
 local walk = require("core/walk")
 local look = require("ui/look")
+local play = require("ui/play")
 
 local M = {}
 
@@ -32,7 +33,11 @@ end
 -- The one shown first, then those beside it: each kept where it is held,
 -- the others given the slots no one wants.
 g.effect(function()
-    local wanted = { walk.current.value, walk.beside(1) or "", walk.beside(-1) or "" }
+    -- Videos are the player's: a picture is not made of them.
+    local function still(path: string?): string
+        return if path and path ~= "" and not walk.is_video(path) then path else ""
+    end
+    local wanted = { still(walk.current.value), still(walk.beside(1)), still(walk.beside(-1)) }
     g.untracked(function()
         local free: { number } = {}
         for i = 1, SLOTS do
@@ -241,7 +246,10 @@ local function waiting(): any
         overlay = true,
         left = 0,
         top = 0,
-        present = function() return shown.value == nil or (picture() ~= nil and picture().state == "loading") end,
+        present = function()
+            if walk.video.value then return false end
+            return shown.value == nil or (picture() ~= nil and picture().state == "loading")
+        end,
         width = function() return M.area.value.w end,
         height = function() return M.area.value.h end,
         fit = "contain",
@@ -259,13 +267,16 @@ local function trouble(): any
         align = "center",
         justify = "center",
         present = function()
+            if walk.missing.value or #walk.list.value == 0 then return true end
+            if walk.video.value then return play.player.state == "error" end
             local p = picture()
-            return (p ~= nil and p.state == "error") or #walk.list.value == 0 or walk.missing.value
+            return p ~= nil and p.state == "error"
         end,
         g.text {
             text = function()
                 if walk.missing.value then return `There is no {walk.name(walk.current.value)} here` end
                 if #walk.list.value == 0 then return "No pictures here" end
+                if walk.video.value then return "This video could not be played" end
                 return "This picture could not be shown"
             end,
             color = look.text_faint,
@@ -276,12 +287,14 @@ local function trouble(): any
     }
 end
 
--- `t`: on_active() when the pointer or a finger moves over it.
+-- `t`: on_active() when the pointer or a finger moves over it; awake();
+-- on_full() for a double click on a video.
 function M.new(t: { [string]: any }): any
     local pinching: { zoom: number }? = nil
     local pointer = { x = 0, y = 0 }
     local children: { any } = {}
     for i = 1, SLOTS do table.insert(children, slot_node(i)) end
+    table.insert(children, play.node { area = function() return M.area.value end, awake = t.awake })
     table.insert(children, waiting())
     table.insert(children, trouble())
     -- Over it all, what the hand does.
@@ -299,7 +312,15 @@ function M.new(t: { [string]: any }): any
         end,
         on_press = function() end,
         on_drag = function(dx: number, dy: number) M.pan(dx, dy) end,
+        -- Over a playing video, the pointer goes with the controls.
+        cursor = function()
+            return if walk.video.value and play.player.playing and not t.awake() then "none" else "default"
+        end,
         on_wheel = function(dx: number, dy: number, steps: boolean): boolean?
+            if walk.video.value then
+                if steps and dy ~= 0 then play.seek_by(if dy > 0 then -5 else 5) end
+                return true
+            end
             if steps then
                 if dy ~= 0 then M.zoom_by(if dy > 0 then 1 / 1.2 else 1.2, pointer.x, pointer.y) end
             elseif not M.fitted_now() then
@@ -324,6 +345,12 @@ function M.new(t: { [string]: any }): any
         on_click = function(button: number, x: number, y: number, count: number)
             if button ~= 272 then return end
             t.on_active()
+            -- A video: a click plays or pauses it, two the whole screen.
+            if walk.video.value then
+                play.toggle()
+                if count == 2 then t.on_full() end
+                return
+            end
             if count == 2 then
                 if M.fitted_now() then M.actual(x, y) else M.fit() end
             end

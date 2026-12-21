@@ -9,7 +9,8 @@ local ui = require("ui/controls")
 
 local M = {}
 
--- `t`: awake(), area(), full(), on_full().
+-- `t`: awake(), area(), full(), on_full(), on_active() as the pointer
+-- moves over them, on_hold(inside) as it comes and goes.
 function M.new(t: { [string]: any }): any
     local function place(): string
         local i, n = walk.index.value, #walk.list.value
@@ -23,9 +24,11 @@ function M.new(t: { [string]: any }): any
         width = function() return t.area().w end,
         direction = "row",
         justify = "center",
-        present = function() return walk.current.value ~= "" end,
+        present = function() return walk.current.value ~= "" and not walk.video.value end,
         g.capsule {
             id = "foot",
+            on_move = function() t.on_active() end,
+            on_hover = function(inside: boolean) t.on_hold(inside) end,
             height = look.cell_height,
             direction = "row",
             align = "center",
