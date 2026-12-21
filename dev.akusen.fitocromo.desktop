@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Fitocromo
+GenericName=Image viewer
+Comment=See pictures and videos, in Bioma's style
+Exec=fitocromo %U
+Icon=dev.akusen.fitocromo
+Terminal=false
+Categories=Graphics;Viewer;AudioVideo;Video;Player;
+Keywords=image;picture;photo;viewer;media;player;video;movie;gallery;
+StartupWMClass=dev.akusen.fitocromo
+StartupNotify=true

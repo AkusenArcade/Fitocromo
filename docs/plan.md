@@ -1,6 +1,6 @@
 # Fitocromo — plan
 
-Status: planned 2026-12-21, nothing built. Pace: after Genoma's P3 Video
+Status: planned 2026-12-21; phases 0–2 built the same day. Pace: after Genoma's P3 Video
 (`Genoma/docs/p3-video-plan.md`, phases 1 to 4 done the same day).
 
 ## 1. What it is
@@ -180,6 +180,22 @@ controls, double tap fit/1:1.
    GPU for nothing. Enter opens the default app, Fitocromo once it is the default (phase 5).
 2. **Images**: window, open, walk, fit/zoom/pan/pinch, rotation, animated,
    SVG, prefetch, fullscreen, keys. Measured on his 4K and 50 MP files.
+   *Built 2026-12-21*: `genoma/` (shell, core/walk, ui/view, ui/foot; look and
+   controls copied from Rizoma), the launcher `fitocromo` (one window: a file
+   goes to the open one through `genoma ipc fitocromo open`), `install.sh
+   --here`, the desktop file (no MimeType until phase 5). Zoom is a part of
+   the picture already on the GPU (g.video's view), from 1/4 of the fit to
+   16 screen units a pixel, held where the pointer or the fingers are; the
+   wheel zooms by steps and pans when smooth, a drag pans, a double click
+   goes between fit and one pixel a unit, a swipe walks when fitted. Three
+   g.picture hold the one shown and its neighbours. Animated files play in
+   g.image, fitted, not zoomed. The foot (‹ name n/N ›) and the whole-screen
+   button come with the pointer and go 2 s after it. Keys: ←/→ Space
+   BackSpace PageUp/Down, Home/End, + − 0 1, R/Shift+R, F/F11, Escape.
+   Tested in snapshots: orientation, HEIC/AVIF/JXL/P3/SVG/GIF, a 25 MP
+   photo fitted, 1:1, zoomed by keys and wheel, panned, turned, a folder
+   asked through IPC, an empty one. Genoma acfd4d3 came of it (a faded
+   glass left its frost behind).
 3. **Video**: the player in the window, foot cell, scrub, tracks cell,
    subtitles, frame steps, resume, idle inhibit, MPRIS.
 4. **Comfort**: filmstrip, info cell, slideshow, actions (open with, show in

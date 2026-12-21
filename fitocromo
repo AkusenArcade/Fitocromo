@@ -1,0 +1,30 @@
+#!/bin/sh
+# Opens Fitocromo: the Genoma app in FITOCROMO_DIR (the package's by default).
+#
+#   fitocromo [file or folder …]     a file: it and the pictures beside it;
+#                                    a folder: its pictures; several files:
+#                                    those
+#
+# Paths or file:// URIs. With a window open already, a file goes there.
+# GENOMA names another genoma to run it with.
+dir="${FITOCROMO_DIR:-/usr/share/fitocromo}"
+run="${GENOMA:-genoma}"
+open=
+for a in "$@"; do
+    case "$a" in
+        file://*)
+            a=$(printf '%s' "${a#file://}" | sed 's/%\([0-9A-Fa-f][0-9A-Fa-f]\)/\\x\1/g')
+            a=$(printf '%b' "$a") ;;
+        /*) ;;
+        *) a="$PWD/$a" ;;
+    esac
+    if [ -d "$a" ]; then kind=d; else kind=f; fi
+    open="$open$kind:$a
+"
+done
+# One window: what is asked goes to the one open, if there is one.
+first=$(printf '%s' "$open" | head -n 1)
+if [ -n "$first" ] && GENOMA_IPC=fitocromo "$run" ipc fitocromo open "${XDG_ACTIVATION_TOKEN:--}" "$first" >/dev/null 2>&1; then
+    exit 0
+fi
+GENOMA_IPC=fitocromo FITOCROMO_OPEN="$open" exec "$run" "$dir"

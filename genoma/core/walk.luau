@@ -1,0 +1,108 @@
+--!strict
+-- What is shown, and what comes before and after it: the files asked for,
+-- or the pictures of the folder of the one asked for (or of the folder
+-- asked for), in the order names sort as people do, followed as the folder
+-- changes.
+local g = require("@genoma")
+
+local M = {}
+
+-- What is walked through: pictures (videos come with the player).
+M.KINDS = { "image/*" }
+
+local function parent(path: string): string
+    local up = string.match(path, "^(.*)/[^/]*$")
+    return if up == nil or up == "" then "/" else up
+end
+
+function M.name(path: string): string
+    return string.match(path, "([^/]+)/*$") or path
+end
+
+-- The files asked for by name, when several were; else nil and the folder.
+local fixed = g.signal(nil :: { string }?)
+local folder = g.signal("")
+-- The file shown, by path ("" for none).
+M.current = g.signal("")
+
+-- Made here, with the module: made inside the list below, it would be
+-- stopped each time the list is worked out again.
+local dir = g.directory {
+    path = function() return if folder.value ~= "" then folder.value else "/" end,
+    kinds = M.KINDS,
+    folders_first = true,
+    watch = true,
+}
+local function directory(): any return dir end
+
+-- The paths walked through, in order.
+M.list = g.computed(function(): { string }
+    local f = fixed.value
+    if f then return f end
+    if folder.value == "" then return {} end
+    local d = directory()
+    -- The folder before, still shown while the one asked is read.
+    if d.path ~= folder.value then return {} end
+    local out: { string } = {}
+    for _, e in d:slice(1, d.count) do
+        if not e.dir and not e.broken then table.insert(out, e.path) end
+    end
+    return out
+end)
+
+-- Where the one shown is in the list (1-based), or nil.
+M.index = g.computed(function(): number?
+    local c = M.current.value
+    for i, p in M.list.value do
+        if p == c then return i end
+    end
+    return nil
+end)
+
+-- The one `by` places from the one shown, or nil past either end.
+function M.beside(by: number): string?
+    local i = M.index.value
+    if i == nil then return nil end
+    return M.list.value[i + by]
+end
+
+function M.go(by: number)
+    local to = g.untracked(function() return M.beside(by) end)
+    if to then M.current.value = to end
+end
+
+function M.first() local l = g.untracked(function() return M.list.value end) if #l > 0 then M.current.value = l[1] end end
+function M.last() local l = g.untracked(function() return M.list.value end) if #l > 0 then M.current.value = l[#l] end end
+
+-- What it is asked to show: lines "f:/path" (a file) or "d:/path" (a
+-- folder), as the launcher writes them.
+function M.open(asked: { string })
+    local files: { string } = {}
+    for _, line in asked do
+        local kind, path = string.match(line, "^(%a):(.+)$")
+        if kind == "d" then
+            fixed.value = nil
+            folder.value = path
+            -- The first picture, once the folder is read.
+            M.current.value = ""
+            return
+        elseif kind == "f" then
+            table.insert(files, path)
+        end
+    end
+    if #files == 1 then
+        fixed.value = nil
+        folder.value = parent(files[1])
+        M.current.value = files[1]
+    elseif #files > 1 then
+        fixed.value = files
+        M.current.value = files[1]
+    end
+end
+
+-- A folder asked for shows its first picture once it is read.
+g.watch(function() return M.list.value end, function(list: { string })
+    if #list > 0 and g.untracked(function() return M.current.value end) == "" then M.first() end
+end)
+
+return M
