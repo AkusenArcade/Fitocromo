@@ -505,7 +505,7 @@ local TIME = 54
 function M.foot(t: { [string]: any }): any
     local function wide(): number return foot_width(t.area().w) end
     local function line_w(): number
-        return wide() - look.cell_height * 3 - 80 - TIME * 2 - 8 * 6
+        return wide() - look.cell_height * 3 - 80 - TIME * 2 - 8 * 7
     end
     return g.box {
         overlay = true,
@@ -525,11 +525,6 @@ function M.foot(t: { [string]: any }): any
             direction = "row",
             align = "center",
             gap = 8,
-            radius = look.round(look.cell_height / 2),
-            fill = look.glass_over,
-            rim_top = look.rim,
-            rim_bottom = look.line,
-            backdrop_blur = look.glass_blur,
             opacity = function() return if t.awake() then 1 else 0 end,
             transition = { opacity = "ui_change" },
             g.box {
@@ -591,6 +586,7 @@ function M.foot(t: { [string]: any }): any
                     if v > 0 then player.muted = false end
                 end,
             },
+            g.box { width = 0 },
             ui.round {
                 id = "tracks",
                 name = "Sound, subtitles, speed",

@@ -35,11 +35,6 @@ function M.new(t: { [string]: any }): any
             direction = "row",
             align = "center",
             gap = 10,
-            radius = look.round(look.cell_height / 2),
-            fill = look.glass_over,
-            rim_top = look.rim,
-            rim_bottom = look.line,
-            backdrop_blur = look.glass_blur,
             opacity = function() return if t.awake() then 1 else 0 end,
             transition = { opacity = "ui_change" },
             ui.round {
@@ -49,15 +44,27 @@ function M.new(t: { [string]: any }): any
                 disabled = function() return walk.beside(-1) == nil end,
                 on_click = function() walk.go(-1) end,
             },
-            g.text {
-                text = function() return walk.name(walk.current.value) end,
-                max_width = function() return math.max(60, math.min(t.area().w * 0.5, t.area().w - 400)) end,
-                ellipsize = "middle",
-                color = look.text,
-                font = look.expressive,
-                size = look.font_text,
+            -- The plate behind the name and the place: no rim, just enough
+            -- background to read them over any picture.
+            g.capsule {
+                height = look.cell_height,
+                direction = "row",
+                align = "center",
+                gap = 10,
+                padding_x = 16,
+                radius = look.round(look.cell_height / 2),
+                fill = look.glass_over,
+                backdrop_blur = look.glass_blur,
+                g.text {
+                    text = function() return walk.name(walk.current.value) end,
+                    max_width = function() return math.max(60, math.min(t.area().w * 0.5, t.area().w - 400)) end,
+                    ellipsize = "middle",
+                    color = look.text,
+                    font = look.expressive,
+                    size = look.font_text,
+                },
+                g.text { text = place, color = look.text_faint, font = look.technical, size = look.font_meta, tabular = true },
             },
-            g.text { text = place, color = look.text_faint, font = look.technical, size = look.font_meta, tabular = true },
             ui.round {
                 id = "next",
                 name = "Next",
