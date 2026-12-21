@@ -111,6 +111,12 @@ target, comparison of two pictures.
    (zwp_idle_inhibit_manager_v1; niri, Hyprland, Umbriel and Stroma all
    have it).
 
+*Phase 0 built 2026-12-21* (Genoma afb316a, 04c8737 and the next): genoma-picture
+(formats, orientation, ICC, EXIF `taken`), g.picture with its halved copies, g.video's
+`view`, `player:step`/`player:still`. Idle inhibit was there already: the node prop
+`inhibit_idle`. The renderer's textures are 8192 a side as it opens the device; larger
+pictures are decoded down to it (`reduced`).
+
 Each lands in Genoma with its Luau binding, `api.luau`, the reference, the
 CHANGELOG and tests, before the app uses it.
 
