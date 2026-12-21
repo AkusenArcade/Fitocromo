@@ -13,7 +13,7 @@ optdepends=('gst-libav: videos in H.264, H.265 and most other codecs'
             'gst-plugin-va: videos decoded on the GPU'
             'gst-plugins-bad: AV1 and other video codecs')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('12e09d1fdf1808e8e0d2cdb21984b0b4a621c1b89901a8f3f9b5e8470b3b2da4')
 
 package() {
   cd "Fitocromo-$pkgver"
