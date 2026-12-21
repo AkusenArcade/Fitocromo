@@ -15,6 +15,8 @@ local strip = require("ui/strip")
 local info = require("ui/info")
 local menu = require("ui/menu")
 local actions = require("core/actions")
+local config = require("core/config")
+local settings = require("ui/settings")
 -- On the bus while a video is shown.
 require("core/mpris")
 
@@ -45,7 +47,7 @@ local held = g.signal(false)
 local function hold(inside: boolean) held.value = inside end
 -- Whether the controls are out.
 local function out(): boolean
-    return awake.value or held.value or play.tracks_open.value or info.open.value or menu.open.value
+    return awake.value or held.value or play.tracks_open.value or info.open.value or menu.open.value or settings.open.value
 end
 local sleeping: any = nil
 local function active()
@@ -73,7 +75,6 @@ end
 
 -- ---- Slideshow: each picture for a while, each video played through, round
 -- and round.
-local SLIDE = 5
 local showing = g.signal(false)
 local function toggle_show() showing.value = not g.untracked(function() return showing.value end) end
 local function next_slide()
@@ -91,7 +92,7 @@ g.effect(function()
             slide:stop()
             slide = nil
         end
-        if on and not video and state ~= "loading" and state ~= "empty" then slide = g.after(SLIDE, next_slide) end
+        if on and not video and state ~= "loading" and state ~= "empty" then slide = g.after(config.get("slideshow"), next_slide) end
     end)
 end)
 g.watch(function() return play.player.state end, function(state: string)
@@ -101,11 +102,24 @@ end)
 g.watch(function() return menu.open.value end, function(on: boolean)
     if on then info.open.value = false end
 end)
+-- The right side's cells, one at a time too.
+g.watch(function() return settings.open.value end, function(on: boolean)
+    if on then play.tracks_open.value = false end
+end)
+g.watch(function() return play.tracks_open.value end, function(on: boolean)
+    if on then settings.open.value = false end
+end)
+-- A video starts again at its end, if so chosen (not in a slideshow).
+g.effect(function()
+    local loop = config.get("loop") and not showing.value
+    g.untracked(function() play.player.loop = loop end)
+end)
 
 -- What Escape closes, the nearest first.
 local function escape(): boolean
     if menu.open.value then menu.close()
     elseif info.open.value then info.open.value = false
+    elseif settings.open.value then settings.open.value = false
     elseif play.tracks_open.value then play.tracks_open.value = false
     elseif showing.value then showing.value = false
     elseif full.value then full.value = false
@@ -182,6 +196,7 @@ local foot, corner = foot_ui.new {
 }
 
 local area = function() return view.area.value end
+local settings_cell, settings_button = settings.new { area = area, awake = out, on_hold = hold }
 
 return g.window {
     title = function()
@@ -203,7 +218,7 @@ return g.window {
         radius = 0,
         -- Opaque: how much of the desktop shows through a window is the
         -- compositor's to say.
-        fill = look.background,
+        fill = function() return if config.get("background") == "black" then "#000000" else look.background() end,
         rim_top = look.CLEAR,
         rim_bottom = look.CLEAR,
         direction = "column",
@@ -239,6 +254,8 @@ return g.window {
         info.cell { area = area, picture = view.picture, player = play.player },
         menu.cell { area = area },
         menu.notice { area = area },
+        settings_cell,
+        settings_button,
         corner,
     },
 }

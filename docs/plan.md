@@ -1,6 +1,6 @@
 # Fitocromo — plan
 
-Status: planned 2026-12-21; phases 0–4 built the same day. Pace: after Genoma's P3 Video
+Status: planned 2026-12-21; phases 0–5 built the same day. Pace: after Genoma's P3 Video
 (`Genoma/docs/p3-video-plan.md`, phases 1 to 4 done the same day).
 
 ## 1. What it is
@@ -238,6 +238,16 @@ controls, double tap fit/1:1.
    GenericName, Keywords), the app's glyph chosen with him, default-app
    switch in its settings (puts back what was before, as Rizoma's); Bioma's
    Settings → Apps lists it under IMAGES and VIDEO.
+   *Built 2026-12-21*: the glyph is his choice, a leaf with a ray (a four-point spark, the
+   ray from it to the leaf), on the suite's round tile in the red phytochrome reads
+   (assets/fitocromo.svg; genoma/icons/fitocromo.svg the plain one). The desktop file names
+   28 types (the formats genoma-picture reads, the usual video containers); install.sh
+   installs the icon. The round button with the glyph, bottom right, opens the settings
+   cell: the slideshow's seconds (3, 5, 10, 20), what is around a picture (the theme's
+   background or black), videos that loop (not in a slideshow), and the default switch:
+   each type set in mimeapps.list, what opened it before kept in config.json and put back
+   when switched off. Bioma's Settings → Apps lists it with no change of Bioma's: that page
+   asks @genoma/mime which programs open each type.
 6. **Packaging**: AUR, `arch=any`, depends on `genoma` at the version with
    phase 0; `gst-plugin-va`, `gst-libav` optional, as Genoma's.
 
