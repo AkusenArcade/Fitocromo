@@ -1,0 +1,203 @@
+# Fitocromo — plan
+
+Status: planned 2026-12-21, nothing built. Pace: after Genoma's P3 Video
+(`Genoma/docs/p3-video-plan.md`, phases 1 to 4 done the same day).
+
+## 1. What it is
+
+The image and video viewer of the Bioma suite, written in Luau on Genoma and
+opened as a `g.window` (`app_id = "dev.akusen.fitocromo"`). Named for the
+pigment a plant sees light with. Launchers find it as *Media player*,
+*Image viewer*, *Video player* (GenericName and Keywords, as every suite app).
+
+It shows one file at a time, full-bleed, and walks through the others beside
+it. It changes no file in v1, except sending one to the trash when asked;
+editing belongs to other programs (Stigma for screenshots).
+
+Principles carried over from Bioma, where they make sense in an app:
+
+- **At rest the interface does not speak.** A picture or a playing video is
+  all there is. The controls come with the pointer (or a touch) and go after
+  it is still; over a playing video the pointer hides too.
+- **Movement means something.** Zoom and pan follow the hand (wheel, pinch,
+  drag) at the monitor's rate; the move to the next picture follows the
+  swipe's speed. The transport's line moves with the video's position.
+  Nothing animates on a fixed beat with no value behind it.
+- **Expanded forms grow from their origin.** Menus bud from their buttons;
+  the info cell from its button.
+- **Nothing is lost by accident** (Rizoma's rule): deleting goes to the trash,
+  with Rizoma's trash service, and says so.
+
+Looks: the rules of every Genoma app (no title bar, opaque ground, Bioma's
+fonts, glyphs and RADIUS through the shared theme file, controls behind
+buttons as floating cells, settings from the round logo button bottom-right).
+
+## 2. Scope
+
+**v1**
+
+- Open: `fitocromo FILE…` (paths or file:// URIs). One file: it and the
+  media in its folder, by name (natural order, as Rizoma sorts by default).
+  Several files: those, in the order given. A folder: its media.
+- Images: PNG, JPEG, WebP, GIF, SVG, AVIF, HEIC, JPEG XL, TIFF, BMP (the
+  formats engine is decided in §8). Animated GIF, WebP and PNG play.
+  Upright as their EXIF says; colours from their embedded ICC profile.
+- Image view: fit to the window (the default), 1:1, zoom 1/16 to 16×
+  anchored at the pointer or the pinch's centre, pan by dragging, double
+  click/tap between fit and 1:1, rotation of the view by quarter turns
+  (only the view: the file is not touched). SVG is drawn sharp at any zoom.
+- Video: Genoma's `g.player` (zero copy where VA decodes it). Play/pause,
+  seek on a line that scrubs (the frame at the pointer, as Rizoma's
+  thumbnails), ±5 s, frame by frame while paused, volume and mute, rate
+  0.25–4, audio track, subtitles (from the file or a file beside it) drawn
+  in Bioma's expressive font, loop. Where it stopped is kept per file and
+  offered again.
+- Walking: ←/→, wheel over the edges, swipe, a filmstrip of the neighbours
+  (thumbnails from `@genoma/thumbnails`) that comes with the controls.
+- Fullscreen (F, double click on a video, F11), a slideshow (seconds per
+  picture chosen in its cell; videos play through).
+- Info cell: size, dimensions, date, type; for photos the camera, lens,
+  exposure and place (EXIF; the place as coordinates and a link, no map).
+- Actions: open with…, show in folder (FileManager1, Rizoma), copy (the
+  picture or the file), send to a device nearby (Bioma's LocalSend, as
+  Rizoma's "Send to"), set as wallpaper (Bioma's IPC), move to trash.
+- Desktop: idle inhibited while a video plays; MPRIS while a video is open,
+  so Bioma's media cell shows it and the media keys drive it.
+
+**Later (not v1)**: HDR (tone mapping on SDR, passthrough on Stroma's HDR
+outputs), Ultra HDR photos' gain maps, RAW files, edits written back
+(crop, rotate saved losslessly), playlists and network streams, a casting
+target, comparison of two pictures.
+
+## 3. What Genoma already gives
+
+- `g.window` with `fullscreen` and `on_fullscreen`.
+- `g.player` / `g.video` (P3 phases 1–3): GPU path with dmabuf import,
+  copy path, `fit`, rate, tracks, subtitles as text, rest when unseen.
+- Video thumbnails (`genoma thumbnail-video`, P3 phase 4) and the thumbnail
+  service with its queue.
+- `g.image`: PNG, JPEG, WebP, GIF, SVG, animated frames, decoded at the
+  exact size shown on a thread pool. Good for the filmstrip; not for zoom
+  (see §4.1).
+- The external picture node: `genoma:external/KEY/OPAQUE/u0,v0,u1,v1/WxH`,
+  a crop of a GPU buffer drawn at a box's size. Zoom and pan are a crop.
+- Pointer and touch: `on_move`, `on_drag`, `on_wheel`, `on_pinch`,
+  `on_swipe`, `on_fling`.
+- `@genoma/thumbnails`, `@genoma/mime`, `@genoma/apps` (open with),
+  `files` and the trash service, the clipboard, `g.dbus.serve` (MPRIS).
+
+## 4. What Genoma needs
+
+1. **A still as a GPU picture**: `g.picture { src = path }`, an object like
+   the player (`frame`, `width`, `height`, `frames`/`playing` for animated
+   ones, `error`), decoded once at full size on a thread and brought to the
+   renderer as an external buffer; `g.video` (renamed or aliased
+   `g.frame`) shows either. A new prop on it, `view = {x, y, w, h}` in the
+   picture's pixels, sets the crop: zoom and pan never decode again.
+   Beyond the GPU's largest texture (16384 on both machines) the picture is
+   decoded smaller, and said so in the info cell.
+2. **Orientation**: EXIF orientation applied at decode, in `g.picture`,
+   `g.image` and the thumbnail service (phone photos lie sideways today).
+3. **Colour**: an embedded ICC profile converted to sRGB at decode
+   (the ICC work of 2026-12-15 has the transforms). Wide gamut on screens
+   that have it comes with HDR, later.
+4. **Formats**: the engine chosen in §8, the same one for `g.image`,
+   `g.picture` and the thumbnail service.
+5. **Video**: `player:step(n)` (GStreamer's step event, frame by frame while
+   paused); `player:still()` writing the frame shown to a PNG (for copy).
+6. **EXIF fields** for the info cell: `@genoma/mime` or a small
+   `g.picture` field, `exif`, read with kamadak-exif.
+7. **Idle inhibit**: `g.window { inhibit_idle = bool }`
+   (zwp_idle_inhibit_manager_v1; niri, Hyprland, Umbriel and Stroma all
+   have it).
+
+Each lands in Genoma with its Luau binding, `api.luau`, the reference, the
+CHANGELOG and tests, before the app uses it.
+
+## 5. Interface
+
+The picture fills the window on the theme's background colour (opaque; the
+compositor's transparency is the user's). Nothing else at rest.
+
+With the pointer moving (or a touch), and for 2 s after it stops:
+
+- **Foot cell**, bottom centre: for an image, ‹ name › and the position
+  (12 / 48); for a video, play/pause, the line (position, buffered, scrub
+  preview above it), time, volume. Buttons in Bioma's styles; the line in
+  the primary colour.
+- **Filmstrip**: above the foot cell, the neighbours' thumbnails, the one
+  shown marked in the secondary colour (what is chosen), scrolled to keep it
+  in the middle.
+- **Corner buttons**, round, in Bioma's style: top-right fullscreen;
+  bottom-left info; bottom-right the logo, the settings cell (slideshow
+  seconds, loop, the default-app switch, the background: theme or black).
+  A video adds its tracks button (audio, subtitles, rate) beside the foot
+  cell; it opens as a floating cell budding from it.
+- Over a playing video the pointer hides with the controls.
+
+Subtitles: centred low, Bioma's expressive font, text colour on a capsule of
+the background at 0.6, lifted above the foot cell while it is out.
+
+Keys: ←/→ (previous, next; in a video ±5 s, Ctrl for the next file),
+Space (play/pause; on an image the next), +/−/0/1 (zoom, fit, 1:1),
+R/Shift+R (rotate the view), F/F11 (fullscreen), Escape (out of fullscreen,
+else nothing: the window is closed by the compositor's own key), I (info),
+M (mute), ↑/↓ (volume), [ ] (rate), , . (frame by frame), Delete (trash),
+Ctrl+C (copy), Home/End (first, last).
+
+Touch: swipe to walk, pinch to zoom, drag to pan when zoomed, tap for the
+controls, double tap fit/1:1.
+
+## 6. Memory and speed
+
+- The picture shown is full size on the GPU (a 50 MP photo is 200 MB);
+  its two neighbours are prepared at the window's size and grow to full when
+  shown. One player at most: a video next door is only its thumbnail until
+  it is shown.
+- The first picture is on screen before its folder is read whole; the
+  folder is listed with `g.folder` and watched (a file added appears in the
+  walk, one removed leaves it).
+- Zoom and pan at the monitor's rate, ambient motion ≤ 60 fps (Akusen's rule, 2026-12-16).
+
+## 7. Phases
+
+0. **Genoma**: §4.1 picture and view, §4.2 orientation, §4.3 ICC, §4.4
+   formats; tested headless with snapshots of rotated, profiled and large
+   files. Then §4.5–4.7.
+1. **Rizoma's preview first** (the simple form): the preview pane (Space)
+   plays a video muted with its line, unmuted by a click, and shows a picture
+   with `g.picture` upright; Enter opens Fitocromo on it.
+2. **Images**: window, open, walk, fit/zoom/pan/pinch, rotation, animated,
+   SVG, prefetch, fullscreen, keys. Measured on his 4K and 50 MP files.
+3. **Video**: the player in the window, foot cell, scrub, tracks cell,
+   subtitles, frame steps, resume, idle inhibit, MPRIS.
+4. **Comfort**: filmstrip, info cell, slideshow, actions (open with, show in
+   folder, copy, send nearby, wallpaper, trash).
+5. **Desktop**: launcher script, desktop file (MimeType image/* and video/*,
+   GenericName, Keywords), the app's glyph chosen with him, default-app
+   switch in its settings (puts back what was before, as Rizoma's); Bioma's
+   Settings → Apps lists it under IMAGES and VIDEO.
+6. **Packaging**: AUR, `arch=any`, depends on `genoma` at the version with
+   phase 0; `gst-plugin-va`, `gst-libav` optional, as Genoma's.
+
+Verification: `genoma snapshot` with scratch folders of test media
+(orientations 1–8, a profiled photo, a 50 MP photo, animated files, the
+P3 clips); pointer and pinch steps; the 4K HLG phone video; live runs
+on HDMI-A-1 only after the offscreen ones pass.
+
+## 8. Open (to decide with Akusen)
+
+1. **Formats engine.** (a) The `image` crate Genoma has, plus `jxl-oxide`
+   (pure Rust), AVIF through `dav1d` and HEIC through `libheif` (optional
+   dependencies): fast, in-process, files the user chose. (b) glycin, GNOME's
+   loaders (what Loupe uses): every format its loaders know, each decode in a
+   sandbox, but a GIO-async API and the `glycin` package needed.
+   *Recommended: (a)*, the thumbnail service keeps its sandbox for files
+   only looked at.
+2. **One window or one per file.** Opening a second file while Fitocromo is
+   open: (a) the open window shows it (an IPC socket `fitocromo`, as
+   Rizoma's), (b) a new window each time. *Recommended: (a)*, with
+   Ctrl+N / a launcher flag for a second window.
+3. **Background**: the theme's background, or black for photos and videos
+   (a setting either way; which is the default).
+4. **The app's glyph**: chosen with him at phase 5, as every suite app's.
