@@ -185,19 +185,19 @@ Verification: `genoma snapshot` with scratch folders of test media
 P3 clips); pointer and pinch steps; the 4K HLG phone video; live runs
 on HDMI-A-1 only after the offscreen ones pass.
 
-## 8. Open (to decide with Akusen)
+## 8. Decisions (2026-12-21)
 
-1. **Formats engine.** (a) The `image` crate Genoma has, plus `jxl-oxide`
-   (pure Rust), AVIF through `dav1d` and HEIC through `libheif` (optional
-   dependencies): fast, in-process, files the user chose. (b) glycin, GNOME's
-   loaders (what Loupe uses): every format its loaders know, each decode in a
-   sandbox, but a GIO-async API and the `glycin` package needed.
-   *Recommended: (a)*, the thumbnail service keeps its sandbox for files
-   only looked at.
-2. **One window or one per file.** Opening a second file while Fitocromo is
-   open: (a) the open window shows it (an IPC socket `fitocromo`, as
-   Rizoma's), (b) a new window each time. *Recommended: (a)*, with
-   Ctrl+N / a launcher flag for a second window.
-3. **Background**: the theme's background, or black for photos and videos
-   (a setting either way; which is the default).
-4. **The app's glyph**: chosen with him at phase 5, as every suite app's.
+1. **Formats engine**: the `image` crate Genoma has, plus `jxl-oxide` (JPEG
+   XL), AVIF through `dav1d` and HEIC through `libheif` (optional
+   dependencies). In-process for files the user chose; the thumbnail service
+   keeps its sandbox. Not glycin.
+2. **One window**: a file opened while Fitocromo is open is shown in the open
+   window (IPC socket `fitocromo`, as Rizoma's); Ctrl+N or a launcher flag
+   for a second window.
+3. **Background**: the theme's background colour by default (black only as
+   a setting).
+4. **The app's glyph**: chosen with Akusen at phase 5.
+
+## 9. Open
+
+Nothing at the moment.
