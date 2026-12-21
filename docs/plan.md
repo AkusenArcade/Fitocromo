@@ -1,6 +1,6 @@
 # Fitocromo — plan
 
-Status: planned 2026-12-21; phases 0–3 built the same day. Pace: after Genoma's P3 Video
+Status: planned 2026-12-21; phases 0–4 built the same day. Pace: after Genoma's P3 Video
 (`Genoma/docs/p3-video-plan.md`, phases 1 to 4 done the same day).
 
 ## 1. What it is
@@ -217,6 +217,23 @@ controls, double tap fit/1:1.
    The hidden pointer and the sound are for his try.
 4. **Comfort**: filmstrip, info cell, slideshow, actions (open with, show in
    folder, copy, send nearby, wallpaper, trash).
+   *Built 2026-12-21* (ui/strip, ui/info, ui/menu, core/actions; Bioma's `wallpaper set`
+   IPC): the filmstrip above the foot, pictures only (over a video that room is the frame at
+   the pointer's), as many neighbours as 70% of the width holds (7 a side at most), the one
+   shown under the foot's centre and rimmed in the secondary colour; round buttons bottom
+   left: info (type, size, dimensions, length, taken, camera, lens, exposure, place as
+   coordinates with an OpenStreetMap link, modified) and actions (open with…, show in folder
+   by FileManager1, copy: the picture's content or the file, send to a device nearby by
+   Bioma's IPC when its cell sees one, set as wallpaper by Bioma's IPC, move to trash and on
+   to the next); the right button opens the actions where the pointer is. Slideshow from the
+   round button top right or S: 5 s a picture, videos played through, round and round, the
+   session kept awake. Keys: I, S, Delete, Ctrl+C; Escape closes the nearest (menu, info,
+   tracks, slideshow, whole screen). The slideshow's seconds go to the settings cell
+   (phase 5). Notices top centre.
+   Tested in snapshots: info of a photo with made-up EXIF and of a video, the menu and
+   "Open with" (the programs of the type, the default first), the strip centred, the
+   slideshow advancing, the trash (a scratch XDG_DATA_HOME) and the next shown. Copy, show
+   in folder, send and wallpaper are for his try.
 5. **Desktop**: launcher script, desktop file (MimeType image/* and video/*,
    GenericName, Keywords), the app's glyph chosen with him, default-app
    switch in its settings (puts back what was before, as Rizoma's); Bioma's

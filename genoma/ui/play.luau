@@ -422,7 +422,8 @@ local function track_name(t: any, i: number, kind: string): string
 end
 
 -- The foot's width in a room `w` wide.
-local function foot_width(w: number): number return math.clamp(w - 48, 360, 820) end
+-- Clear of the round buttons in the corners.
+local function foot_width(w: number): number return math.clamp(w - 2 * (look.margin_edge * 2 + look.cell_height * 2 + 16), 300, 820) end
 
 -- `t`: area(). Above the foot, its right edge on the foot's.
 function M.tracks(t: { [string]: any }): any

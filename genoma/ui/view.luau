@@ -68,6 +68,8 @@ local function picture(): any
     local i = shown.value
     return if i then pictures[i] else nil
 end
+-- The g.picture shown, for what is said of it (nil for a video).
+M.picture = picture
 
 -- ---- Zoom ----------------------------------------------------------------------------
 
@@ -288,7 +290,8 @@ local function trouble(): any
 end
 
 -- `t`: on_active() when the pointer or a finger moves over it; awake();
--- on_full() for a double click on a video.
+-- on_full() for a double click on a video; on_menu(x, y) for the right
+-- button; on_click() for any click of the left one.
 function M.new(t: { [string]: any }): any
     local pinching: { zoom: number }? = nil
     local pointer = { x = 0, y = 0 }
@@ -343,7 +346,13 @@ function M.new(t: { [string]: any }): any
             if direction == "left" then walk.go(1) elseif direction == "right" then walk.go(-1) end
         end,
         on_click = function(button: number, x: number, y: number, count: number)
+            -- The right button: what can be done, where the pointer is.
+            if button == 273 then
+                t.on_menu(x, y)
+                return
+            end
             if button ~= 272 then return end
+            t.on_click()
             t.on_active()
             -- A video: a click plays or pauses it, two the whole screen.
             if walk.video.value then

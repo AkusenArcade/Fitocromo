@@ -11,6 +11,10 @@ local look = require("ui/look")
 local view = require("ui/view")
 local play = require("ui/play")
 local foot_ui = require("ui/foot")
+local strip = require("ui/strip")
+local info = require("ui/info")
+local menu = require("ui/menu")
+local actions = require("core/actions")
 -- On the bus while a video is shown.
 require("core/mpris")
 
@@ -40,7 +44,9 @@ local awake = g.signal(false)
 local held = g.signal(false)
 local function hold(inside: boolean) held.value = inside end
 -- Whether the controls are out.
-local function out(): boolean return awake.value or held.value or play.tracks_open.value end
+local function out(): boolean
+    return awake.value or held.value or play.tracks_open.value or info.open.value or menu.open.value
+end
 local sleeping: any = nil
 local function active()
     if sleeping then sleeping:stop() end
@@ -53,6 +59,60 @@ end
 
 local full = g.signal(false)
 local function toggle_full() full.value = not g.untracked(function() return full.value end) end
+
+-- One cell at a time, bottom left.
+local function toggle_info()
+    menu.close()
+    info.open.value = not g.untracked(function() return info.open.value end)
+end
+local function show_menu(at: { x: number, y: number }?)
+    info.open.value = false
+    play.tracks_open.value = false
+    menu.show(at)
+end
+
+-- ---- Slideshow: each picture for a while, each video played through, round
+-- and round.
+local SLIDE = 5
+local showing = g.signal(false)
+local function toggle_show() showing.value = not g.untracked(function() return showing.value end) end
+local function next_slide()
+    local to = walk.beside(1)
+    if to then walk.current.value = to else walk.first() end
+end
+local slide: any = nil
+g.effect(function()
+    local on = showing.value
+    local _ = walk.current.value
+    local video = walk.video.value
+    local state = view.state()
+    g.untracked(function()
+        if slide then
+            slide:stop()
+            slide = nil
+        end
+        if on and not video and state ~= "loading" and state ~= "empty" then slide = g.after(SLIDE, next_slide) end
+    end)
+end)
+g.watch(function() return play.player.state end, function(state: string)
+    if state == "ended" and g.untracked(function() return showing.value and walk.video.value end) then next_slide() end
+end)
+
+g.watch(function() return menu.open.value end, function(on: boolean)
+    if on then info.open.value = false end
+end)
+
+-- What Escape closes, the nearest first.
+local function escape(): boolean
+    if menu.open.value then menu.close()
+    elseif info.open.value then info.open.value = false
+    elseif play.tracks_open.value then play.tracks_open.value = false
+    elseif showing.value then showing.value = false
+    elseif full.value then full.value = false
+    else return false
+    end
+    return true
+end
 
 -- A video's keys; true when the key was one.
 local function video_key(name: string, mods: any): boolean
@@ -80,9 +140,23 @@ end
 
 local function key(name: string, _: string?, mods: any)
     if mods.logo then return end
+    if name == "Escape" then
+        g.untracked(escape)
+        return
+    end
+    local path = g.untracked(function() return walk.current.value end)
+    if mods.ctrl and name == "c" then
+        if path ~= "" then actions.copy(path) end
+        return
+    end
+    if name == "Delete" then
+        if path ~= "" then actions.trash(path) end
+        return
+    end
+    if name == "i" then toggle_info() return end
+    if name == "s" then toggle_show() return end
     if g.untracked(function() return walk.video.value end) and video_key(name, mods) then return end
-    if name == "Escape" and g.untracked(function() return play.tracks_open.value end) then play.tracks_open.value = false
-    elseif name == "Right" or name == "Page_Down" or name == "space" then walk.go(1)
+    if name == "Right" or name == "Page_Down" or name == "space" then walk.go(1)
     elseif name == "Left" or name == "Page_Up" or name == "BackSpace" then walk.go(-1)
     elseif name == "Home" then walk.first()
     elseif name == "End" then walk.last()
@@ -93,7 +167,6 @@ local function key(name: string, _: string?, mods: any)
     elseif name == "r" then view.turn(1)
     elseif name == "R" then view.turn(-1)
     elseif name == "f" or name == "F11" then toggle_full()
-    elseif name == "Escape" and g.untracked(function() return full.value end) then full.value = false
     end
 end
 
@@ -104,7 +177,11 @@ local foot, corner = foot_ui.new {
     on_full = toggle_full,
     on_active = active,
     on_hold = hold,
+    showing = function() return showing.value end,
+    on_show = toggle_show,
 }
+
+local area = function() return view.area.value end
 
 return g.window {
     title = function()
@@ -133,11 +210,16 @@ return g.window {
         align = "stretch",
         catch = true,
         on_key = key,
+        -- A slideshow keeps the session awake, as a video playing does.
+        inhibit_idle = function() return showing.value end,
         view.new {
             on_active = active,
             awake = out,
             on_full = toggle_full,
+            on_menu = function(x: number, y: number) show_menu({ x = x, y = y }) end,
+            on_click = function() menu.close() end,
         },
+        strip.new { area = area, awake = out, on_hold = hold },
         foot,
         play.foot {
             area = function() return view.area.value end,
@@ -145,8 +227,18 @@ return g.window {
             on_active = active,
             on_hold = hold,
         },
-        play.tracks { area = function() return view.area.value end },
+        play.tracks { area = area },
         play.notice(),
+        menu.buttons {
+            area = area,
+            awake = out,
+            on_hold = hold,
+            info_open = function() return info.open.value end,
+            on_info = toggle_info,
+        },
+        info.cell { area = area, picture = view.picture, player = play.player },
+        menu.cell { area = area },
+        menu.notice { area = area },
         corner,
     },
 }

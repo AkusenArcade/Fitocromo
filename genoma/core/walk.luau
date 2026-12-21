@@ -13,6 +13,8 @@ M.KINDS = { "image/*", "video/*" }
 
 -- What each file of the folder is, as the folder says.
 local kinds: { [string]: string } = {}
+-- And the rest the folder says of it: size, modified.
+local entries: { [string]: any } = {}
 
 local function parent(path: string): string
     local up = string.match(path, "^(.*)/[^/]*$")
@@ -52,6 +54,7 @@ M.list = g.computed(function(): { string }
         if not e.dir and not e.broken then
             table.insert(out, e.path)
             kinds[e.path] = e.mime
+            entries[e.path] = e
         end
     end
     return out
@@ -68,6 +71,18 @@ function M.is_video(path: string): boolean
         kinds[path] = kind
     end
     return string.sub(kind :: string, 1, 6) == "video/"
+end
+
+-- What the folder says of a file (size, modified, mime), or nil.
+function M.entry(path: string): any
+    local _ = M.list.value
+    return entries[path]
+end
+
+-- Its type, as the folder or the file says.
+function M.kind(path: string): string
+    M.is_video(path)
+    return kinds[path] or ""
 end
 
 -- Whether the one shown is a video.
@@ -115,6 +130,17 @@ end
 
 function M.first() local l = g.untracked(function() return M.list.value end) if #l > 0 then M.current.value = l[1] end end
 function M.last() local l = g.untracked(function() return M.list.value end) if #l > 0 then M.current.value = l[#l] end end
+
+-- Gone from the files asked for (thrown away); a folder forgets by itself.
+function M.forget(path: string)
+    local f = g.untracked(function() return fixed.value end)
+    if f == nil then return end
+    local kept: { string } = {}
+    for _, p in f do
+        if p ~= path then table.insert(kept, p) end
+    end
+    fixed.value = kept
+end
 
 -- What it is asked to show: lines "f:/path" (a file) or "d:/path" (a
 -- folder), as the launcher writes them.

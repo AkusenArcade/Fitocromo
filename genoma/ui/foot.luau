@@ -1,7 +1,8 @@
 --!strict
 -- What comes with the pointer and goes after it: at the foot, the picture's
 -- name and where it is among the others, between the ways to the one
--- before and the one after; in the top right corner, the whole screen.
+-- before and the one after; in the top right corner, the slideshow and the
+-- whole screen.
 local g = require("@genoma")
 local walk = require("core/walk")
 local look = require("ui/look")
@@ -9,8 +10,9 @@ local ui = require("ui/controls")
 
 local M = {}
 
--- `t`: awake(), area(), full(), on_full(), on_active() as the pointer
--- moves over them, on_hold(inside) as it comes and goes.
+-- `t`: awake(), area(), full(), on_full(), showing(), on_show(),
+-- on_active() as the pointer moves over them, on_hold(inside) as it comes
+-- and goes.
 function M.new(t: { [string]: any }): any
     local function place(): string
         local i, n = walk.index.value, #walk.list.value
@@ -49,7 +51,7 @@ function M.new(t: { [string]: any }): any
             },
             g.text {
                 text = function() return walk.name(walk.current.value) end,
-                max_width = function() return t.area().w * 0.5 end,
+                max_width = function() return math.max(60, math.min(t.area().w * 0.5, t.area().w - 400)) end,
                 ellipsize = "middle",
                 color = look.text,
                 font = look.expressive,
@@ -65,23 +67,35 @@ function M.new(t: { [string]: any }): any
             },
         },
     }
-    local full = ui.round {
-        id = "fullscreen",
-        name = "Whole screen",
-        glyph = "fullscreen",
-        lit = t.full,
-        on_click = t.on_full,
-        props = {
-            overlay = true,
-            attach = "corner",
-            offset_x = function() return t.area().w - look.cell_height - look.margin_edge * 2 end,
-            offset_y = look.margin_edge * 2,
-            backdrop_blur = look.glass_blur,
-            opacity = function() return if t.awake() then 1 else 0 end,
-            transition = { opacity = "ui_change" },
+    local corner = g.box {
+        overlay = true,
+        attach = "corner",
+        offset_x = function() return t.area().w - look.cell_height * 2 - 8 - look.margin_edge * 2 end,
+        offset_y = look.margin_edge * 2,
+        direction = "row",
+        gap = 8,
+        opacity = function() return if t.awake() then 1 else 0 end,
+        transition = { opacity = "ui_change" },
+        on_hover = function(inside: boolean) t.on_hold(inside) end,
+        ui.round {
+            id = "slideshow",
+            name = "Slideshow",
+            glyph = "carousel",
+            lit = t.showing,
+            disabled = function() return #walk.list.value < 2 end,
+            on_click = t.on_show,
+            props = { backdrop_blur = look.glass_blur },
+        },
+        ui.round {
+            id = "fullscreen",
+            name = "Whole screen",
+            glyph = "fullscreen",
+            lit = t.full,
+            on_click = t.on_full,
+            props = { backdrop_blur = look.glass_blur },
         },
     }
-    return foot, full
+    return foot, corner
 end
 
 return M
