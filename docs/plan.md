@@ -178,6 +178,10 @@ controls, double tap fit/1:1.
    Pictures stay on their thumbnails there (x-large, now upright and in sRGB through
    genoma-picture): a full g.picture for a 288-wide pane would hold a 50 MP photograph on the
    GPU for nothing. Enter opens the default app, Fitocromo once it is the default (phase 5).
+   *The floating form was owed* (agreed 2026-12-18, missed here): built 2026-12-21 as Rizoma's
+   glance (Rizoma 5445715, `ui/glance.luau`): Space on a picture or a video opens a popup over
+   everything, growing from the entry, drawn as Fitocromo draws (g.picture, g.player); the
+   keyboard stays with Rizoma, Enter opens Fitocromo. The pane opens only from its button.
 2. **Images**: window, open, walk, fit/zoom/pan/pinch, rotation, animated,
    SVG, prefetch, fullscreen, keys. Measured on his 4K and 50 MP files.
    *Built 2026-12-21*: `genoma/` (shell, core/walk, ui/view, ui/foot; look and
