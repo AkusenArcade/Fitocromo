@@ -173,6 +173,11 @@ controls, double tap fit/1:1.
 1. **Rizoma's preview first** (the simple form): the preview pane (Space)
    plays a video muted with its line, unmuted by a click, and shows a picture
    with `g.picture` upright; Enter opens Fitocromo on it.
+   *Built 2026-12-21* (Rizoma fcbdfaa): a video plays in the preview, muted, looping; a click
+   gives it sound (Bioma's sound glyph says which), the line under it seeks by press or drag.
+   Pictures stay on their thumbnails there (x-large, now upright and in sRGB through
+   genoma-picture): a full g.picture for a 288-wide pane would hold a 50 MP photograph on the
+   GPU for nothing. Enter opens the default app, Fitocromo once it is the default (phase 5).
 2. **Images**: window, open, walk, fit/zoom/pan/pinch, rotation, animated,
    SVG, prefetch, fullscreen, keys. Measured on his 4K and 50 MP files.
 3. **Video**: the player in the window, foot cell, scrub, tracks cell,
