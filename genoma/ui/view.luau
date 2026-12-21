@@ -260,10 +260,11 @@ local function trouble(): any
         justify = "center",
         present = function()
             local p = picture()
-            return (p ~= nil and p.state == "error") or #walk.list.value == 0
+            return (p ~= nil and p.state == "error") or #walk.list.value == 0 or walk.missing.value
         end,
         g.text {
             text = function()
+                if walk.missing.value then return `There is no {walk.name(walk.current.value)} here` end
                 if #walk.list.value == 0 then return "No pictures here" end
                 return "This picture could not be shown"
             end,

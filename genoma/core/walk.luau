@@ -59,12 +59,27 @@ M.index = g.computed(function(): number?
     return nil
 end)
 
--- The one `by` places from the one shown, or nil past either end.
+-- The one `by` places from the one shown, or nil past either end. From
+-- one that is not among them (asked for, but not there), the first or the
+-- last.
 function M.beside(by: number): string?
+    local list = M.list.value
     local i = M.index.value
-    if i == nil then return nil end
-    return M.list.value[i + by]
+    if i == nil then
+        if by > 0 then return list[by] end
+        if by < 0 then return list[#list + 1 + by] end
+        return nil
+    end
+    return list[i + by]
 end
+
+-- Whether the one shown was asked for but is not there: its folder is read
+-- and it is not in it.
+M.missing = g.computed(function(): boolean
+    local c = M.current.value
+    if c == "" or fixed.value ~= nil then return false end
+    return dir.path == folder.value and not dir.loading and M.index.value == nil
+end)
 
 function M.go(by: number)
     local to = g.untracked(function() return M.beside(by) end)

@@ -13,7 +13,7 @@ local M = {}
 function M.new(t: { [string]: any }): any
     local function place(): string
         local i, n = walk.index.value, #walk.list.value
-        return if i then `{i} / {n}` else ""
+        return if i then `{i} / {n}` elseif n > 0 then `– / {n}` else ""
     end
     local foot = g.box {
         overlay = true,
@@ -23,7 +23,7 @@ function M.new(t: { [string]: any }): any
         width = function() return t.area().w end,
         direction = "row",
         justify = "center",
-        present = function() return #walk.list.value > 0 end,
+        present = function() return walk.current.value ~= "" end,
         g.capsule {
             id = "foot",
             height = look.cell_height,
