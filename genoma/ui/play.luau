@@ -319,8 +319,8 @@ local function line(width: () -> number): any
             dragged = x
             go(x)
         end,
-        on_drag = function(dx: number)
-            dragged += dx
+        on_drag = function(x: number)
+            dragged = x
             go(dragged)
             look_at(math.clamp(dragged, 0, width()))
         end,

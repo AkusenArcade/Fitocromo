@@ -295,6 +295,7 @@ end
 function M.new(t: { [string]: any }): any
     local pinching: { zoom: number }? = nil
     local pointer = { x = 0, y = 0 }
+    local held = { x = 0, y = 0 }
     local children: { any } = {}
     for i = 1, SLOTS do table.insert(children, slot_node(i)) end
     table.insert(children, play.node { area = function() return M.area.value end, awake = t.awake })
@@ -313,8 +314,13 @@ function M.new(t: { [string]: any }): any
             pointer.x, pointer.y = x, y
             t.on_active()
         end,
-        on_press = function() end,
-        on_drag = function(dx: number, dy: number) M.pan(dx, dy) end,
+        on_press = function(_: number, x: number, y: number) held = { x = x, y = y } end,
+        -- Where the hand is, not how far it went: the picture goes by the
+        -- difference from the last.
+        on_drag = function(x: number, y: number)
+            M.pan(x - held.x, y - held.y)
+            held = { x = x, y = y }
+        end,
         -- Over a playing video, the pointer goes with the controls.
         cursor = function()
             return if walk.video.value and play.player.playing and not t.awake() then "none" else "default"
