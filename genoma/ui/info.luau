@@ -5,6 +5,7 @@
 -- buds from its round button, bottom left.
 local g = require("@genoma")
 local mime = require("@genoma/mime")
+local format = require("core/format")
 local walk = require("core/walk")
 local look = require("ui/look")
 local ui = require("ui/controls")
@@ -13,26 +14,8 @@ local M = {}
 
 M.open = g.signal(false)
 
-local function bytes(n: number): string
-    if n < 1000 then return `{n} B` end
-    local units = { "kB", "MB", "GB", "TB" }
-    local v, i = n / 1000, 1
-    while v >= 1000 and i < #units do
-        v /= 1000
-        i += 1
-    end
-    return string.format(if v < 10 then "%.1f %s" else "%.0f %s", v, units[i])
-end
-
--- "2026:08:08 13:25:27 +02:00" → "2026-08-08 13:25".
-local function exif_when(when: string): string
-    local y, mo, d, h, mi = string.match(when, "^(%d+):(%d+):(%d+)%s+(%d+):(%d+)")
-    if y then return `{y}-{mo}-{d} {h}:{mi}` end
-    return when
-end
-
 local function exposure(s: number): string
-    if s >= 1 then return string.format("%g s", math.floor(s * 10 + 0.5) / 10) end
+    if s >= 1 then return format.figure("%g s", math.floor(s * 10 + 0.5) / 10) end
     return string.format("1/%d s", math.floor(1 / s + 0.5))
 end
 
@@ -55,7 +38,7 @@ function M.rows(picture: any, player: any): { Row }
     local e = walk.entry(path)
     local kind = walk.kind(path)
     add("Type", if kind ~= "" then mime:description(kind) else nil)
-    if e then add("Size", bytes(e.size)) end
+    if e then add("Size", format.size(e.size)) end
     if walk.video.value then
         if player.width > 0 then add("Dimensions", `{player.width} × {player.height}`) end
         local d = player.duration
@@ -63,21 +46,21 @@ function M.rows(picture: any, player: any): { Row }
             local s = math.floor(d)
             add("Length", if s >= 3600 then string.format("%d:%02d:%02d", s // 3600, (s // 60) % 60, s % 60) else string.format("%d:%02d", s // 60, s % 60))
         end
-        if e then add("Modified", os.date("%Y-%m-%d %H:%M", e.modified) :: string) end
+        if e then add("Modified", format.moment(e.modified)) end
         return out
     end
     if picture and picture.state == "ready" then
         add("Dimensions", `{picture.width} × {picture.height}`)
         local t = picture.taken
         if t then
-            add("Taken", if t.when then exif_when(t.when) else nil)
+            add("Taken", if t.when then format.exif(t.when) else nil)
             add("Camera", camera(t.make, t.model))
             add("Lens", t.lens)
             local how: { string } = {}
             if t.exposure then table.insert(how, exposure(t.exposure)) end
-            if t.aperture then table.insert(how, string.format("f/%g", t.aperture)) end
+            if t.aperture then table.insert(how, format.figure("f/%g", t.aperture)) end
             if t.iso then table.insert(how, `ISO {t.iso}`) end
-            if t.focal then table.insert(how, string.format("%g mm", t.focal)) end
+            if t.focal then table.insert(how, format.figure("%g mm", t.focal)) end
             if #how > 0 then add("Exposure", table.concat(how, "  ·  ")) end
             if t.latitude and t.longitude then
                 add(
@@ -88,7 +71,7 @@ function M.rows(picture: any, player: any): { Row }
             end
         end
     end
-    if e then add("Modified", os.date("%Y-%m-%d %H:%M", e.modified) :: string) end
+    if e then add("Modified", format.moment(e.modified)) end
     return out
 end
 
