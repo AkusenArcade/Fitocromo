@@ -8,7 +8,7 @@ url="https://github.com/AkusenArcade/Fitocromo"
 license=('MIT')
 # genoma decodes the pictures (libheif, JPEG XL), plays the videos
 # (GStreamer) and draws the window.
-depends=('genoma>=0.1.43' 'hicolor-icon-theme' 'xdg-utils')
+depends=('genoma>=0.1.58' 'hicolor-icon-theme' 'xdg-utils')
 optdepends=('gst-libav: videos in H.264, H.265 and most other codecs'
             'gst-plugin-va: videos decoded on the GPU'
             'gst-plugins-bad: AV1 and other video codecs')

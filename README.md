@@ -8,8 +8,9 @@ Floema, Fitocromo.
 
 One window, the picture full-bleed and nothing else at rest: the controls
 come with the pointer and leave when it is still. Photos in every common
-format (JPEG, PNG, WebP, GIF, SVG, HEIC, AVIF, JPEG XL, TIFF), upright and
-in their own colours; videos decoded on the GPU, with their sound, audio
+format (JPEG, PNG, WebP, GIF, SVG, HEIC, AVIF, JPEG XL, TIFF) and cameras'
+raw files (ARW, CR2, CR3, NEF, RAF, ORF, RW2, PEF, DNG and others), upright
+and in their own colours; videos decoded on the GPU, with their sound, audio
 tracks, subtitles and speed, and where you left them.
 
 On Arch, from the AUR:
@@ -63,7 +64,7 @@ before).
 
 ## Needs
 
-- Genoma 0.1.43 or later (g.picture, g.player, g.video).
+- Genoma 0.1.58 or later (g.picture with raw files, g.player, g.video).
 - For most video codecs `gst-libav`; for decoding on the GPU
   `gst-plugin-va`; for AV1 and others `gst-plugins-bad`.
 - "Set as wallpaper" and "Send to" talk to Bioma (1.0.0-beta.105 or later,
