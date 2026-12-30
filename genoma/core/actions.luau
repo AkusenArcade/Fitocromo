@@ -108,7 +108,7 @@ local nearby_file = g.file { path = runtime .. "/bioma-nearby.json", watch = tru
 function M.devices(): { any }
     local text = nearby_file.text
     if not text or text == "" then return {} end
-    local ok, parsed = pcall(g.parse_json, text)
+    local ok, parsed = pcall(g.json.decode, text)
     if not ok or type(parsed) ~= "table" or type(parsed.devices) ~= "table" then return {} end
     return parsed.devices
 end

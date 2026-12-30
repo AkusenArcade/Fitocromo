@@ -5,7 +5,7 @@ pkgbase = fitocromo
 	url = https://github.com/AkusenArcade/Fitocromo
 	arch = any
 	license = MIT
-	depends = genoma>=0.1.58
+	depends = genoma>=0.1.65
 	depends = hicolor-icon-theme
 	depends = xdg-utils
 	optdepends = gst-libav: videos in H.264, H.265 and most other codecs

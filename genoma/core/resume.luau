@@ -18,7 +18,7 @@ local places: { [string]: Place } = {}
 do
     local text = file:read()
     if text and text ~= "" then
-        local ok, read = pcall(g.parse_json, text)
+        local ok, read = pcall(g.json.decode, text)
         if ok and type(read) == "table" then
             for path, p in read do
                 if type(path) == "string" and type(p) == "table" and type(p.at) == "number" then
@@ -42,7 +42,7 @@ local function save()
             out[e.path] = e.place
         end
     end
-    pcall(function() file:write(g.to_json(out)) end)
+    pcall(function() file:write(g.json.encode(out)) end)
 end
 
 -- Where it was left, or nil to start from the beginning.
