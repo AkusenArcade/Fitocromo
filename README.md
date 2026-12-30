@@ -64,7 +64,7 @@ before).
 
 ## Needs
 
-- Genoma 0.1.58 or later (g.picture with raw files, g.player, g.video).
+- Genoma 0.1.65 or later (g.picture with raw files, g.player, g.video).
 - For most video codecs `gst-libav`; for decoding on the GPU
   `gst-plugin-va`; for AV1 and others `gst-plugins-bad`.
 - "Set as wallpaper" and "Send to" talk to Bioma (1.0.0-beta.105 or later,
